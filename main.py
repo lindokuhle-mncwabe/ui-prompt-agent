@@ -7,6 +7,7 @@ import sys
 import os
 import argparse
 from typing import Optional
+from datetime import datetime
 
 # Add src directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
@@ -190,6 +191,42 @@ def print_analysis(spec):
         print(f"  - {consideration}")
 
 
+def save_prompt_to_file(spec, prompt: str) -> str:
+    """
+    Save the generated prompt to a markdown file.
+    
+    Args:
+        spec: The UI specification containing the title
+        prompt: The generated prompt text
+    
+    Returns:
+        The filename where the prompt was saved
+    """
+    # Create filename from date and app name
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    app_name = spec.title.lower().replace(" ", "-")
+    filename = f"{date_str}-{app_name}.md"
+    
+    # Prepare markdown content
+    markdown_content = f"""# {spec.title}
+
+**Generated:** {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+
+## Prompt
+
+{prompt}
+"""
+    
+    # Write to file
+    try:
+        with open(filename, 'w', encoding='utf-8') as f:
+            f.write(markdown_content)
+        return filename
+    except Exception as e:
+        print(f"Warning: Could not save prompt to file: {e}")
+        return None
+
+
 def print_result(result):
     """Print the complete result"""
     spec = result["specification"]
@@ -224,6 +261,11 @@ def print_result(result):
     print("=" * 50)
     print(result["prompt"])
     print("=" * 50)
+    
+    # Save prompt to markdown file
+    filename = save_prompt_to_file(spec, result["prompt"])
+    if filename:
+        print(f"\n✓ Prompt saved to: {filename}")
 
 
 if __name__ == "__main__":
